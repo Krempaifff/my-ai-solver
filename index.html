@@ -3,28 +3,186 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Локальный AI решатель</title>
+    <title>MELLSTROY GPT</title>
     <style>
-        body { font-family: system-ui, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; background: #f5f5f5; }
-        h1 { color: #333; }
-        textarea { width: 100%; height: 150px; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
-        button { margin-top: 10px; padding: 12px 30px; font-size: 16px; background: #1a73e8; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
-        button:disabled { background: #999; cursor: not-allowed; }
-        #status { margin-top: 10px; color: #666; font-size: 14px; }
-        #answer { margin-top: 20px; padding: 15px; background: #fff; border-radius: 8px; border: 1px solid #ddd; min-height: 100px; white-space: pre-wrap; }
+        /* Фиолетовый стиль и жирный шрифт */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-weight: 700; /* Жирный шрифт везде */
+            background-color: #1a0033; /* Темно-фиолетовый запасной фон */
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Контейнер для летающих фото */
+        #floating-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Отправляем на задний план */
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        /* Настройки для самого летающего фото */
+        .floating-photo {
+            position: absolute;
+            width: 150px; /* Размер фото */
+            height: 150px;
+            background-image: url('bg.png'); /* Имя твоего файла картинки */
+            background-size: cover;
+            background-position: center;
+            border-radius: 20px;
+            opacity: 0.15; /* Прозрачность (чтобы не мешало читать) */
+            animation: floatUp linear infinite;
+            filter: drop-shadow(0 0 10px #9b51e0); /* Фиолетовое свечение вокруг фото */
+        }
+
+        /* Анимация полета снизу вверх */
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg) scale(1); }
+            50% { transform: translateY(50vh) rotate(180deg) scale(1.2); }
+            100% { transform: translateY(-20vh) rotate(360deg) scale(1); }
+        }
+
+        /* Шапка сайта */
+        header {
+            text-align: center;
+            padding: 20px;
+            font-size: 32px;
+            color: #d8b4fe; /* Светло-фиолетовый */
+            text-shadow: 0 0 10px #9b51e0;
+        }
+
+        /* Основное окно чата */
+        .chat-container {
+            flex: 1;
+            max-width: 800px;
+            width: 90%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            background: rgba(45, 0, 80, 0.7); /* Полупрозрачный фиолетовый */
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px); /* Размытие фона под окном */
+            border: 1px solid #9b51e0;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            background: #2a0050;
+            color: white;
+            border: 2px solid #9b51e0;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 700;
+            resize: none;
+            box-sizing: border-box;
+            outline: none;
+            font-family: inherit;
+        }
+        
+        textarea::placeholder {
+            color: #b085d6;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #9b51e0, #7b2cbf);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background: linear-gradient(90deg, #7b2cbf, #9b51e0);
+            box-shadow: 0 0 15px #9b51e0;
+        }
+
+        button:disabled {
+            background: #5a189a;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        #status {
+            margin-top: 10px;
+            text-align: center;
+            color: #d8b4fe;
+            font-size: 14px;
+        }
+
+        /* Окно ответа */
+        #answer {
+            margin-top: 20px;
+            flex: 1;
+            background: #1a0033;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #5a189a;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-size: 16px;
+            line-height: 1.5;
+        }
     </style>
 </head>
 <body>
-    <h1>🧠 Локальный AI решатель</h1>
-    <p>Вставь текст вопроса, нажми кнопку — расширение вызовет локальную модель Chrome для обработки.</p>
-    
-    <textarea id="questionInput" placeholder="Вставь сюда вопрос или текст задания..."></textarea>
-    <button id="solveBtn">Решить</button>
-    <div id="status"></div>
-    <div id="answer"></div>
+
+    <!-- Фон с летающими фото -->
+    <div id="floating-bg"></div>
+
+    <header>MELLSTROY GPT</header>
+
+    <div class="chat-container">
+        <textarea id="questionInput" placeholder="Вставь сюда вопрос или текст задания..."></textarea>
+        <button id="solveBtn">Решить</button>
+        <div id="status"></div>
+        <div id="answer"></div>
+    </div>
 
     <script>
-        // Этот скрипт только отправляет сообщение в расширение
+        // --- Скрипт для создания летающих фото ---
+        const bgContainer = document.getElementById('floating-bg');
+        const numPhotos = 7; // Количество летающих фото одновременно
+
+        for (let i = 0; i < numPhotos; i++) {
+            const photo = document.createElement('div');
+            photo.classList.add('floating-photo');
+            // Случайная позиция по горизонтали
+            photo.style.left = `${Math.random() * 100}vw`;
+            // Случайная задержка старта
+            photo.style.animationDelay = `${Math.random() * 15}s`;
+            // Случайная длительность полета (от 15 до 30 секунд)
+            photo.style.animationDuration = `${15 + Math.random() * 15}s`;
+            // Случайный размер
+            const size = 80 + Math.random() * 100;
+            photo.style.width = `${size}px`;
+            photo.style.height = `${size}px`;
+            
+            bgContainer.appendChild(photo);
+        }
+
+        // --- Скрипт для общения с моделью ---
         document.getElementById('solveBtn').addEventListener('click', () => {
             const question = document.getElementById('questionInput').value.trim();
             if (!question) {
@@ -32,15 +190,13 @@
                 return;
             }
             
-            document.getElementById('status').textContent = 'Отправка в расширение...';
+            document.getElementById('status').textContent = 'MELLSTROY GPT думает...';
             document.getElementById('answer').textContent = '';
             document.getElementById('solveBtn').disabled = true;
 
-            // Отправляем сообщение в расширение (content script)
             window.postMessage({ type: 'SOLVE_QUESTION', question: question }, '*');
         });
 
-        // Слушаем ответ от расширения
         window.addEventListener('message', (event) => {
             if (event.data.type === 'SOLVE_RESULT') {
                 document.getElementById('answer').textContent = event.data.answer;
