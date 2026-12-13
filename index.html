@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Локальный AI решатель</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; background: #f5f5f5; }
+        h1 { color: #333; }
+        textarea { width: 100%; height: 150px; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+        button { margin-top: 10px; padding: 12px 30px; font-size: 16px; background: #1a73e8; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+        button:disabled { background: #999; cursor: not-allowed; }
+        #status { margin-top: 10px; color: #666; font-size: 14px; }
+        #answer { margin-top: 20px; padding: 15px; background: #fff; border-radius: 8px; border: 1px solid #ddd; min-height: 100px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>🧠 Локальный AI решатель</h1>
+    <p>Вставь текст вопроса, нажми кнопку — расширение вызовет локальную модель Chrome для обработки.</p>
+    
+    <textarea id="questionInput" placeholder="Вставь сюда вопрос или текст задания..."></textarea>
+    <button id="solveBtn">Решить</button>
+    <div id="status"></div>
+    <div id="answer"></div>
+
+    <script>
+        // Этот скрипт только отправляет сообщение в расширение
+        document.getElementById('solveBtn').addEventListener('click', () => {
+            const question = document.getElementById('questionInput').value.trim();
+            if (!question) {
+                document.getElementById('status').textContent = 'Сначала введи вопрос';
+                return;
+            }
+            
+            document.getElementById('status').textContent = 'Отправка в расширение...';
+            document.getElementById('answer').textContent = '';
+            document.getElementById('solveBtn').disabled = true;
+
+            // Отправляем сообщение в расширение (content script)
+            window.postMessage({ type: 'SOLVE_QUESTION', question: question }, '*');
+        });
+
+        // Слушаем ответ от расширения
+        window.addEventListener('message', (event) => {
+            if (event.data.type === 'SOLVE_RESULT') {
+                document.getElementById('answer').textContent = event.data.answer;
+                document.getElementById('status').textContent = 'Готово';
+                document.getElementById('solveBtn').disabled = false;
+            } else if (event.data.type === 'SOLVE_ERROR') {
+                document.getElementById('answer').textContent = 'Ошибка: ' + event.data.error;
+                document.getElementById('status').textContent = 'Ошибка';
+                document.getElementById('solveBtn').disabled = false;
+            } else if (event.data.type === 'SOLVE_STATUS') {
+                document.getElementById('status').textContent = event.data.message;
+            }
+        });
+    </script>
+</body>
+</html>
